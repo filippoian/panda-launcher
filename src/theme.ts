@@ -1,4 +1,4 @@
-export type ThemeId = 'auto' | 'light' | 'dark' | 'racing' | 'neon' | 'abisso' | 'aurora' | 'ossidiana';
+export type ThemeId = 'auto' | 'light' | 'dark' | 'racing' | 'neon' | 'abisso' | 'aurora' | 'ossidiana' | 'gattini';
 
 export const font = { title: 'Barlow_600SemiBold', body: 'Barlow_500Medium' };
 
@@ -23,6 +23,10 @@ const scenic: Partial<Record<ThemeId, typeof night>> = {
     digits: 'JosefinSans_400Regular', digitSize: 122, title: font.title, radius: 28,
     bg: '#050d1a', card: 'rgba(9,26,42,0.88)', raised: '#21485c', fg: '#f1fbff', dim: '#a3c1cc',
   },
+  gattini: {
+    digits: 'Fredoka_600SemiBold', digitSize: 116, title: 'Fredoka_600SemiBold', radius: 34,
+    bg: '#2a0f2b', card: 'rgba(70,24,62,0.9)', raised: '#87406f', fg: '#fff4f8', dim: '#f0bfd4',
+  },
   ossidiana: {
     digits: 'Marcellus_400Regular', digitSize: 118, title: 'Marcellus_400Regular', radius: 4,
     bg: '#070707', card: 'rgba(19,18,17,0.94)', raised: '#39332b', fg: '#f6efe2', dim: '#b8ae9a',
@@ -38,6 +42,7 @@ export const themes: { id: ThemeId; label: string; accent: string }[] = [
   { id: 'abisso', label: 'Abisso', accent: '#19e0d2' },
   { id: 'aurora', label: 'Aurora', accent: '#7cf5a5' },
   { id: 'ossidiana', label: 'Ossidiana', accent: '#d9ab57' },
+  { id: 'gattini', label: 'Gattini', accent: '#ff8fb8' },
   { id: 'dark', label: 'Scuro', accent: '#8b6cff' },
   { id: 'light', label: 'Chiaro', accent: '#2f6bff' },
   { id: 'auto', label: 'Giorno e notte', accent: '#ffb224' },

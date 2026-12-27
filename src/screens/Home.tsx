@@ -1,6 +1,7 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Launcher from '../../modules/launcher-apps/src/AppLauncherModule';
 import type { InstalledApp } from '../../modules/launcher-apps/src/types';
+import { KittenRow } from '../Backdrop';
 import { findCarPlay, type Profile } from '../profiles';
 import { font, type Colors } from '../theme';
 import { AppTile, Icon, TILE_WIDTH, RoundButton, Touch, type IconName } from '../ui';
@@ -38,6 +39,7 @@ export function Home({ profile, colors, apps, now, startedAt, onOpenApps, onEdit
             </Text>
           </View>
           <View style={styles.shortcuts}>
+          {colors.id === 'gattini' && <KittenRow accent={colors.accent} />}
           <Destination icon="car-connected" label="CarPlay" name="Apri CarPlay" colors={colors} onPress={openCarPlay} />
           <View style={styles.destinations}>
             <Destination icon="home" label="Casa" empty={!profile.home.trim()} colors={colors} onPress={() => go(profile.home)} />

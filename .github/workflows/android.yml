@@ -5,10 +5,13 @@ on:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  build:
+  apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,13 +21,31 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx expo prebuild -p android --no-install
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package-lock.json') }}
+          restore-keys: gradle-
       # Il template Expo firma la release con la chiave di debug: va bene per l'uso personale.
-      - run: ./gradlew assembleRelease --no-daemon
+      # arm64 e armv7 per la radio, x86_64 per l'emulatore.
+      - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
         working-directory: android
       - uses: actions/upload-artifact@v4
         with:
           name: panda-launcher-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+
+  # Macchina separata: dopo la compilazione non resta spazio per l'emulatore.
+  prova:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: panda-launcher-apk }
       - name: Abilita KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -34,7 +55,7 @@ jobs:
         with:
           api-level: 30
           arch: x86_64
-          script: bash scripts/prova-emulatore.sh
+          script: bash scripts/prova-emulatore.sh app-release.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:

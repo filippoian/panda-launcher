@@ -16,7 +16,7 @@ Launcher a due profili per autoradio Android (auto_rk_t10, 1024x600).
 Poi: Profilo > Scegli il launcher predefinito. Quello di fabbrica resta disponibile.
 
 ## Temi
-Racing, Neon, Abisso, Aurora, Ossidiana, Scuro, Chiaro, Giorno e notte. Colori e caratteri in `src/theme.ts`, sfondi in `src/Backdrop.tsx`.
+Racing, Neon, Abisso, Aurora, Ossidiana, Gattini, Scuro, Chiaro, Giorno e notte. Colori e caratteri in `src/theme.ts`, sfondi in `src/Backdrop.tsx`.
 Il Racing mostra la velocità GPS: chiede il permesso di posizione e serve l'antenna GPS collegata.
 
 ## Audio, notifiche e dispositivi

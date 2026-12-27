@@ -33,8 +33,8 @@ export function Themes({ profile, colors, now, update }: {
 
 const styles = StyleSheet.create({
   grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: { width: 214, height: 278, overflow: 'hidden', borderWidth: 5, justifyContent: 'space-between' },
-  time: { fontSize: 64, lineHeight: 76, textAlign: 'center', paddingTop: 14, height: 96 },
-  caption: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 },
-  name: { fontSize: 22, flexShrink: 1 },
+  tile: { width: 168, height: 278, overflow: 'hidden', borderWidth: 5, justifyContent: 'space-between' },
+  time: { fontSize: 54, lineHeight: 76, textAlign: 'center', paddingTop: 14, height: 96 },
+  caption: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12 },
+  name: { fontSize: 20, flexShrink: 1 },
 });

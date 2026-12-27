@@ -3,6 +3,7 @@ import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
 import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
 import { BarlowCondensed_800ExtraBold_Italic } from '@expo-google-fonts/barlow-condensed/800ExtraBold_Italic';
 import { ChakraPetch_600SemiBold } from '@expo-google-fonts/chakra-petch/600SemiBold';
+import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
 import { JosefinSans_400Regular } from '@expo-google-fonts/josefin-sans/400Regular';
 import { Marcellus_400Regular } from '@expo-google-fonts/marcellus/400Regular';
 import { TiltNeon_400Regular } from '@expo-google-fonts/tilt-neon/400Regular';
@@ -38,7 +39,7 @@ const nav: { id: Screen; icon: IconName; label: string }[] = [
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({ Barlow_500Medium, Barlow_600SemiBold, BarlowCondensed_600SemiBold, BarlowCondensed_800ExtraBold_Italic,
-    ChakraPetch_600SemiBold, JosefinSans_400Regular, Marcellus_400Regular, TiltNeon_400Regular, ...Icon.font });
+    ChakraPetch_600SemiBold, Fredoka_600SemiBold, JosefinSans_400Regular, Marcellus_400Regular, TiltNeon_400Regular, ...Icon.font });
   const { width } = useWindowDimensions();
   const [profiles, setProfiles] = useState(loadProfiles);
   const [activeId, setActiveId] = useState<Profile['id'] | null>(null);
@@ -179,7 +180,7 @@ export default function App() {
   return (
     <View style={[styles.loading, { backgroundColor: colors.bg }]}>
       <StatusBar hidden />
-      <Backdrop id={profile.theme} accent={profile.accent} />
+      <Backdrop id={profile.theme} accent={profile.accent} covered={screen === 'home'} />
       {colors.scenic && screen !== 'home' && screen !== 'themes' && (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg, opacity: 0.72 }]} />
       )}

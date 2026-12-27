@@ -137,17 +137,95 @@ function Ossidiana({ accent }: { accent: string }) {
   );
 }
 
-const scenes: Partial<Record<ThemeId, (p: { accent: string }) => ReactNode>> = {
-  racing: Racing, neon: Neon, abisso: Abisso, aurora: Aurora, ossidiana: Ossidiana,
+const heart = 'M0 9 C-3 5 -11 0 -11 -6 C-11 -11 -4 -13 0 -7 C4 -13 11 -11 11 -6 C11 0 3 5 0 9 Z';
+
+/** Gattino seduto, con la base in (0, 0). */
+function Kitten({ x, y, size, fur, belly, flip = 1, asleep }: {
+  x: number; y: number; size: number; fur: string; belly: string; flip?: 1 | -1; asleep?: boolean;
+}) {
+  const ink = '#3a1730';
+  return (
+    <G transform={`translate(${x} ${y}) scale(${size * flip} ${size})`}>
+      <Path d="M30 -10 C62 -6 66 -44 48 -52" fill="none" stroke={fur} strokeWidth="13" strokeLinecap="round" />
+      <Path d="M-34 0 C-38 -44 -20 -62 0 -62 C20 -62 38 -44 34 0 Z" fill={fur} />
+      <Ellipse cx="0" cy="-18" rx="17" ry="18" fill={belly} />
+      <Path d="M-37 -88 L-35 -126 L-10 -110 Z M37 -88 L35 -126 L10 -110 Z" fill={fur} strokeLinejoin="round" stroke={fur} strokeWidth="5" />
+      <Path d="M-30 -96 L-30 -115 L-17 -106 Z M30 -96 L30 -115 L17 -106 Z" fill="#ff9dbf" />
+      <Ellipse cx="0" cy="-80" rx="41" ry="35" fill={fur} />
+      <Ellipse cx="0" cy="-68" rx="16" ry="12" fill={belly} />
+      {asleep ? (
+        <Path d="M-26 -82 Q-18 -74 -10 -82 M10 -82 Q18 -74 26 -82" fill="none" stroke={ink} strokeWidth="3.5" strokeLinecap="round" />
+      ) : (
+        <>
+          <Ellipse cx="-18" cy="-82" rx="7" ry="8.5" fill={ink} /><Ellipse cx="18" cy="-82" rx="7" ry="8.5" fill={ink} />
+          <Circle cx="-15.5" cy="-85.5" r="2.7" fill="#ffffff" /><Circle cx="20.5" cy="-85.5" r="2.7" fill="#ffffff" />
+        </>
+      )}
+      <Path d="M-4.5 -74 H4.5 L0 -69 Z" fill="#ff6f9f" />
+      <Path d="M0 -69 Q-5 -62 -10 -66 M0 -69 Q5 -62 10 -66 M-26 -71 L-48 -75 M-26 -67 L-47 -64 M26 -71 L48 -75 M26 -67 L47 -64" fill="none" stroke={ink} strokeWidth="2.2" strokeLinecap="round" />
+      <Ellipse cx="-29" cy="-70" rx="6" ry="4" fill="#ff8fb8" opacity="0.7" /><Ellipse cx="29" cy="-70" rx="6" ry="4" fill="#ff8fb8" opacity="0.7" />
+      <Ellipse cx="-13" cy="-3" rx="11" ry="7" fill={belly} /><Ellipse cx="13" cy="-3" rx="11" ry="7" fill={belly} />
+    </G>
+  );
+}
+
+/** Tre gattini seduti sul bordo di un pulsante della Home. */
+export const KittenRow = memo(function KittenRow({ accent }: { accent: string }) {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: -65, left: 0, right: 0, height: 68 }}>
+      <Svg width="100%" height="100%" viewBox="0 0 324 68">
+        <Kitten x={52} y={66} size={0.5} fur="#f4a259" belly="#fff1dc" />
+        <Path d={heart} transform="translate(108 38) scale(1)" fill={accent} />
+        <Kitten x={164} y={66} size={0.5} fur="#8f8aa3" belly="#f3f0fa" flip={-1} />
+        <Path d={heart} transform="translate(220 38) scale(1)" fill="#ffffff" />
+        <Kitten x={274} y={66} size={0.5} fur="#fff4ea" belly="#ffffff" flip={-1} asleep />
+      </Svg>
+    </View>
+  );
+});
+
+function Gattini({ accent, covered }: { accent: string; covered?: boolean }) {
+  return (
+    <>
+      <Defs>
+        <LinearGradient id="roseSky" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#2a0f3a" /><Stop offset="0.6" stopColor="#7a2a67" /><Stop offset="1" stopColor="#c9527f" />
+        </LinearGradient>
+      </Defs>
+      <Rect width={W} height={H} fill="url(#roseSky)" />
+      {range(40).map((i) => <Circle key={i} cx={noise(i + 2) * W} cy={noise(i + 80) * 300} r={0.8 + noise(i + 21) * 1.4} fill="#ffffff" opacity="0.7" />)}
+      <Path d={heart} transform="translate(512 190) scale(12)" fill="#c4497c" />
+      <Path d={heart} transform="translate(512 190) scale(9.6)" fill="#d9628f" />
+      {range(26).map((i) => (
+        <Path key={i} d={heart} transform={`translate(${noise(i + 13) * W} ${40 + noise(i + 57) * 400}) rotate(${noise(i + 5) * 50 - 25}) scale(${0.6 + noise(i + 33) * 1.5})`}
+          fill={i % 3 ? accent : '#ffffff'} opacity={0.35 + noise(i + 90) * 0.45} />
+      ))}
+      <Path d="M0 440 Q128 400 256 432 T512 428 T768 432 T1024 420 V600 H0 Z" fill="#4a1a48" />
+      <Path d="M0 474 Q170 440 340 468 T680 464 T1024 462 V600 H0 Z" fill="#33102f" />
+      {!covered && (
+        <>
+          <Kitten x={430} y={446} size={1.25} fur="#f4a259" belly="#fff1dc" />
+          <Kitten x={594} y={446} size={1.25} fur="#8f8aa3" belly="#f3f0fa" flip={-1} />
+          <Kitten x={196} y={452} size={0.85} fur="#fff4ea" belly="#ffffff" asleep />
+          <Kitten x={880} y={452} size={0.95} fur="#5b4a63" belly="#e9dcea" flip={-1} />
+          <Path d={heart} transform="translate(512 330) scale(2.2)" fill={accent} />
+        </>
+      )}
+    </>
+  );
+}
+
+const scenes: Partial<Record<ThemeId, (p: { accent: string; covered?: boolean }) => ReactNode>> = {
+  racing: Racing, neon: Neon, abisso: Abisso, aurora: Aurora, ossidiana: Ossidiana, gattini: Gattini,
 };
 
-/** Sfondo statico del tema: viene disegnato una volta sola, non pesa sull'uso normale. */
-export const Backdrop = memo(function Backdrop({ id, accent }: { id: ThemeId; accent: string }) {
+/** Sfondo statico del tema: viene disegnato una volta sola. covered = ci sono sopra i riquadri della Home. */
+export const Backdrop = memo(function Backdrop({ id, accent, covered }: { id: ThemeId; accent: string; covered?: boolean }) {
   const Scene = scenes[id];
   if (!Scene) return null;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice"><Scene accent={accent} /></Svg>
+      <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice"><Scene accent={accent} covered={covered} /></Svg>
     </View>
   );
 });
