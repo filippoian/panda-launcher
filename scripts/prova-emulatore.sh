@@ -22,6 +22,19 @@ errori() {
     echo "ERRORE: crash durante: $1"; exit 1
   fi
 }
+tocca() { # tocca l'elemento con questa etichetta
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  XY=$(adb shell cat /sdcard/ui.xml | python3 -c '
+import re, sys
+for n in re.findall(r"<node[^>]*>", sys.stdin.read()):
+    if re.search(r"content-desc=\"" + re.escape(sys.argv[1]), n):
+        a, b, c, d = map(int, re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n).groups())
+        print((a + c) // 2, (b + d) // 2); break
+' "$1")
+  [ -n "$XY" ] || { echo "ERRORE: non trovo il pulsante '$1'"; exit 1; }
+  adb shell input tap $XY
+  echo "tocco '$1' in $XY"
+}
 controlla() { # controlla "testo atteso" "nome prova"
   T=$(testi); echo "--- $2"; echo "$T" | paste -sd'|' -
   foto "$2"
@@ -41,17 +54,23 @@ adb shell input keyevent KEYCODE_HOME
 sleep 15
 controlla "Chi guida?" 1-tasto-home
 
-adb shell input tap 260 280 # Guidatore 1: Racing
-sleep 8
-controlla "CarPlay" 2-racing
-i=3
-for voce in "159:home" "237:app" "315:audio" "393:connessioni" "471:temi" "549:profilo"; do
-  adb shell input tap 58 "${voce%%:*}"
-  sleep 3
-  echo "--- $i-${voce#*:}"; testi | paste -sd'|' -
-  foto "$i-${voce#*:}"
-  i=$((i + 1))
-done
+tocca "Guidatore 1" # Racing
+sleep 6
+controlla "Alla guida da" 2-racing
+while IFS='|' read -r voce atteso nome <&3; do
+  tocca "$voce"
+  sleep 2
+  controlla "$atteso" "$nome"
+done 3<<'VOCI'
+Tutte le app|Preferite: 0 di 6|3-app
+Audio|Bassi forti|4-audio
+Connessioni|Dispositivi|5-connessioni
+Temi|Tema Gattini|6-temi
+Tema Gattini|Tema Gattini|7-gattini
+Home|Apri CarPlay|8-home-gattini
+Profilo|Riconoscimi dal telefono|9-profilo
+VOCI
+echo "=== Fluidità"; adb shell dumpsys gfxinfo $PKG | grep -E "Total frames|Janky frames:|50th|90th" || true
 errori uso
 
 echo "=== Riavvio di Android"
@@ -65,6 +84,6 @@ done
 sleep 25
 adb shell wm dismiss-keyguard || true
 sleep 3
-controlla "Chi guida?" 9-dopo-riavvio
+controlla "Chi guida?" 10-dopo-riavvio
 errori riavvio
 echo "TUTTO OK"

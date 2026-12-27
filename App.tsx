@@ -10,7 +10,8 @@ import { TiltNeon_400Regular } from '@expo-google-fonts/tilt-neon/400Regular';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AppState, BackHandler, StyleSheet, Text, View } from 'react-native';
+import { initialWindowMetrics, SafeAreaProvider, useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Launcher from './modules/launcher-apps/src/AppLauncherModule';
 import type { InstalledApp, Notice } from './modules/launcher-apps/src/types';
 import { Backdrop } from './src/Backdrop';
@@ -28,6 +29,7 @@ import { Icon, Touch, type IconName } from './src/ui';
 
 type Screen = 'home' | 'apps' | 'audio' | 'connections' | 'themes' | 'settings';
 const DESIGN_WIDTH = 1024;
+const DESIGN_HEIGHT = 600;
 const nav: { id: Screen; icon: IconName; label: string }[] = [
   { id: 'home', icon: 'home-variant', label: 'Home' },
   { id: 'apps', icon: 'apps', label: 'Tutte le app' },
@@ -38,9 +40,18 @@ const nav: { id: Screen; icon: IconName; label: string }[] = [
 ];
 
 export default function App() {
+  return (
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <Launchpad />
+    </SafeAreaProvider>
+  );
+}
+
+function Launchpad() {
   const [fontsLoaded, fontError] = useFonts({ Barlow_500Medium, Barlow_600SemiBold, BarlowCondensed_600SemiBold, BarlowCondensed_800ExtraBold_Italic,
     ChakraPetch_600SemiBold, Fredoka_600SemiBold, JosefinSans_400Regular, Marcellus_400Regular, TiltNeon_400Regular, ...Icon.font });
-  const { width } = useWindowDimensions();
+  const frame = useSafeAreaFrame();
+  const insets = useSafeAreaInsets();
   const [profiles, setProfiles] = useState(loadProfiles);
   const [activeId, setActiveId] = useState<Profile['id'] | null>(null);
   const [screen, setScreen] = useState<Screen>('home');
@@ -140,11 +151,17 @@ export default function App() {
 
   if (!fontsLoaded && !fontError) return <View style={styles.loading} />;
 
-  // Le radio dichiarano densità diverse a parità di pixel: si disegna sempre su 1024 di larghezza e si scala.
-  const scale = width / DESIGN_WIDTH;
+  // Si disegna su 1024x600 e si scala: le radio dichiarano densità diverse a parità di pixel,
+  // e la barra di sistema (spesso in alto) toglie spazio e non deve coprire i comandi.
+  const width = frame.width - insets.left - insets.right;
+  const height = frame.height - insets.top - insets.bottom;
+  const scale = Math.min(width / DESIGN_WIDTH, height / DESIGN_HEIGHT);
   const canvas = {
+    position: 'absolute' as const,
+    left: insets.left + (width - DESIGN_WIDTH * scale) / 2,
+    top: insets.top,
     width: DESIGN_WIDTH,
-    height: `${100 / scale}%` as const,
+    height: height / scale,
     transform: [{ scale }],
     transformOrigin: 'top left',
   };
@@ -192,7 +209,7 @@ export default function App() {
           </Touch>
           <View style={styles.railNav}>
             {nav.map((n) => (
-              <Touch key={n.id} accessibilityLabel={n.id === 'connections' && notices.length ? `${n.label}, ${notices.length} nuove` : n.label} accessibilityState={{ selected: screen === n.id }} onPress={() => setScreen(n.id)}
+              <Touch key={n.id} accessibilityLabel={n.id === 'connections' && notices.length ? `${n.label}, ${notices.length} da leggere` : n.label} accessibilityState={{ selected: screen === n.id }} onPress={() => setScreen(n.id)}
                 style={[styles.railButton, styles.navButton, { borderRadius: colors.radius, backgroundColor: screen === n.id ? colors.raised : colors.scenic ? colors.card : 'transparent' }]}>
                 <Icon name={n.icon} size={40} color={screen === n.id ? colors.fg : colors.dim} />
                 {n.id === 'connections' && notices.length > 0 && (
@@ -236,7 +253,7 @@ const styles = StyleSheet.create({
   rail: { width: 84, justifyContent: 'space-between' },
   railNav: { gap: 8 },
   railButton: { width: 84, height: 84, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  greetingLayer: { position: 'absolute', top: 0, left: 0, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 24 },
+  greetingLayer: { alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 24 },
   greeting: { height: 72, paddingHorizontal: 32, justifyContent: 'center' },
   greetingText: { fontFamily: 'Barlow_600SemiBold', fontSize: 22 },
   navButton: { height: 70 },

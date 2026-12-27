@@ -141,7 +141,7 @@ function Box({ icon, label, name, set, small, colors, onPress }: { icon: IconNam
   );
 }
 
-function Radio({ colors }: { colors: Colors }) {
+const Radio = memo(function Radio({ colors }: { colors: Colors }) {
   const { access, media, volume, progress, command, changeVolume } = useMedia();
   if (!access) {
     return (
@@ -182,7 +182,7 @@ function Radio({ colors }: { colors: Colors }) {
       </View>
     </Panel>
   );
-}
+});
 
 const styles = StyleSheet.create({
   root: { flex: 1, gap: 12 },
