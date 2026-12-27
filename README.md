@@ -1,0 +1,38 @@
+# Panda Launcher
+
+Launcher a due profili per autoradio Android (auto_rk_t10, 1024x600).
+
+## Provare l'interfaccia nel browser (dati finti)
+    npm install
+    npx expo start --web
+
+## Creare l'APK
+- **GitHub Actions**: a ogni push su `main` crea l'APK e lo prova su un emulatore Android 11 a 1024x600.
+- **In locale**: serve Android Studio, poi `npx expo run:android --variant release`.
+
+## Installare sulla radio
+    adb connect IP:5555
+    adb install -r app-release.apk
+Poi: Profilo > Scegli il launcher predefinito. Quello di fabbrica resta disponibile.
+
+## Temi
+Racing, Neon, Abisso, Aurora, Ossidiana, Scuro, Chiaro, Giorno e notte. Colori e caratteri in `src/theme.ts`, sfondi in `src/Backdrop.tsx`.
+Il Racing mostra la velocità GPS: chiede il permesso di posizione e serve l'antenna GPS collegata.
+
+## Audio, notifiche e dispositivi
+- L'equalizzatore usa l'uscita generale di Android e si salva per guidatore. Radio FM, Bluetooth e CarPlay spesso passano dal DSP della radio e potrebbero non risentirne.
+- Le notifiche sono quelle delle app installate sulla radio, non quelle del telefono.
+
+## Riconoscimento del guidatore
+In Profilo si abbina il telefono di ciascuno. Se è connesso un solo telefono abbinato, il profilo parte da solo; con entrambi viene chiesto chi guida. La scelta dall'avatar vale fino al viaggio successivo.
+Funziona solo se la radio usa il Bluetooth di Android: alcune ne hanno uno separato che le app non vedono.
+
+## Da verificare in auto
+- I telefoni associati compaiono in Connessioni
+- L'equalizzatore cambia davvero il suono, provandolo con un'app musicale della radio
+- Velocità GPS e fluidità degli sfondi sul processore della radio
+- Versione reale: `adb shell getprop ro.build.version.sdk`
+- Riaccendendo il quadro compare "Chi guida?"
+- Volume: su alcune radio lo gestisce la MCU e i pulsanti dell'app potrebbero non agire
+- Permesso controlli musica: alcune radio nascondono la schermata. In quel caso:
+  `adb shell cmd notification allow_listener com.filippo.pandalauncher/com.filippo.applauncher.MediaAccessService`
