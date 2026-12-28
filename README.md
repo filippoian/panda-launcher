@@ -1,6 +1,15 @@
 # Panda Launcher
 
-Launcher a due profili per autoradio Android (auto_rk_t10, 1024x600).
+Schermata iniziale per l'autoradio Android della Panda, con un profilo per ciascun guidatore: musica, velocità GPS, app preferite e temi.
+
+| Racing | Gattini |
+|---|---|
+| ![Tema Racing](docs/racing.png) | ![Tema Gattini](docs/gattini.png) |
+
+Immagini dall'emulatore. Radio di destinazione: `auto_rk_t10`, schermo 1024x600.
+
+## Requisiti
+Node.js 22. Per creare l'APK sul computer servono anche Android Studio e Java 17.
 
 ## Provare l'interfaccia nel browser (dati finti)
     npm install
