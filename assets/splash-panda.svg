@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- orecchie -->
+  <circle cx="292" cy="304" r="104" fill="#3b4047"/>
+  <circle cx="732" cy="304" r="104" fill="#3b4047"/>
+  <!-- testa: sagoma unica, con uno stacco netto dalle orecchie -->
+  <path d="M512 228 C716 228 832 356 832 528 C832 706 700 812 512 812 C324 812 192 706 192 528 C192 356 308 228 512 228 Z" fill="#f4f2ee" stroke="#101214" stroke-width="28"/>
+  <!-- occhi tagliati come fari -->
+  <path d="M288 574 C284 500 340 446 414 452 C446 455 458 480 446 508 C424 562 376 606 326 612 C302 615 289 600 288 574 Z" fill="#101214"/>
+  <path d="M736 574 C740 500 684 446 610 452 C578 455 566 480 578 508 C600 562 648 606 698 612 C722 615 735 600 736 574 Z" fill="#101214"/>
+  <!-- naso: unico accento di colore -->
+  <path d="M466 640 H558 C574 640 581 657 570 669 L528 713 C519 722 505 722 496 713 L454 669 C443 657 450 640 466 640 Z" fill="#ff1e1e"/>
+</svg>

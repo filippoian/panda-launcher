@@ -35,6 +35,7 @@ const tick = () => {
 };
 
 const api: LauncherApi = {
+  hideSystemBars: async () => {},
   getApps: async () => apps,
   openApp: () => true,
   navigateTo: () => true,

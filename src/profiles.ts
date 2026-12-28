@@ -5,7 +5,7 @@ import type { ThemeId } from './theme';
 export type Equalizer = { on: boolean; gains: number[]; bass: number };
 
 export type Profile = {
-  id: 'a' | 'b';
+  id: string;
   name: string;
   avatar: string;
   accent: string;
@@ -23,6 +23,7 @@ export type Profile = {
 };
 
 export const MAX_FAVORITES = 6;
+export const MAX_DRIVERS = 4;
 export const accents = ['#2f6bff', '#ff8fb8', '#3ecf8e', '#ffb224', '#8b6cff', '#ff6b4a', '#ff1e1e', '#ff3ea5', '#19e0d2', '#7cf5a5', '#d9ab57', '#f4f2ee'];
 export const avatars = ['🦊', '🐼', '🐶', '🐱', '🦁', '🐸', '🐨', '🦄', '🚗', '🏎️', '🚀', '⭐'];
 
@@ -35,7 +36,7 @@ export const defaults: Profile[] = [
 export function loadProfiles(): Profile[] {
   try {
     const saved = JSON.parse(read('profiles') ?? '[]') as Partial<Profile>[];
-    return defaults.map((d, i) => ({ ...d, ...saved[i] }));
+    return saved.length ? saved.map((s, i) => ({ ...defaults[i % defaults.length], ...s })) : defaults;
   } catch {
     return defaults;
   }
@@ -49,13 +50,21 @@ export function saveProfiles(profiles: Profile[]) {
   }
 }
 
+/** Un guidatore nuovo, con nome, avatar e colore non ancora usati. */
+export function newProfile(others: Profile[]): Profile {
+  let n = others.length + 1;
+  while (others.some((p) => p.name === `Guidatore ${n}`)) n++;
+  const avatar = avatars.find((a) => !others.some((p) => p.avatar === a)) ?? avatars[0];
+  return { ...base, id: `g${Date.now()}`, name: `Guidatore ${n}`, avatar, theme: 'dark', accent: accents[(n - 1) % accents.length] };
+}
+
 export const displayName = (p: Profile) => p.name.trim() || 'Senza nome';
 
 /** Le radio chiamano l'app di CarPlay in modi diversi (ZLink, TLink, CarLink, AutoKit...). */
 export function findCarPlay(profile: Profile, apps: { packageName: string; label: string }[]) {
   return (
     apps.find((a) => a.packageName === profile.carplay) ??
-    apps.find((a) => /car ?play/i.test(a.label)) ??
+    apps.find((a) => /(car|apple) ?play/i.test(a.label) || /\.carplay$/i.test(a.packageName)) ??
     apps.find((a) => /z-?link|t-?link|car-?link|auto ?kit|phonemirror/i.test(`${a.label} ${a.packageName}`))
   );
 }

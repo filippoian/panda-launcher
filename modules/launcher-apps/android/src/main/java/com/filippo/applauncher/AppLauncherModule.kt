@@ -31,6 +31,10 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -86,15 +90,29 @@ class AppLauncherModule : Module() {
       receivers.clear()
     }
 
+    // La barra della radio si nasconde; scorrendo dal bordo ricompare per qualche secondo.
+    AsyncFunction("hideSystemBars") {
+      appContext.currentActivity?.window?.let { window ->
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+          systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+          hide(WindowInsetsCompat.Type.systemBars())
+        }
+      }
+      Unit
+    }.runOnQueue(Queues.MAIN)
+
     AsyncFunction("getApps") {
       val pm = context.packageManager
       val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-      pm.queryIntentActivities(query, 0)
+      val activities = pm.queryIntentActivities(query, 0)
         .filter { it.activityInfo.packageName != context.packageName }
-        .distinctBy { it.activityInfo.packageName }
+      val perPackage = activities.groupingBy { it.activityInfo.packageName }.eachCount()
+      activities
         .map {
+          val name = it.activityInfo.packageName
           mapOf(
-            "packageName" to it.activityInfo.packageName,
+            // Un'app con più icone (CarPlay, Android Auto...) le distingue con "pacchetto/attività".
+            "packageName" to if (perPackage[name] == 1) name else "$name/${it.activityInfo.name}",
             "label" to it.loadLabel(pm).toString(),
             "icon" to encodeIcon(it.loadIcon(pm))
           )
@@ -102,8 +120,13 @@ class AppLauncherModule : Module() {
         .sortedBy { it.getValue("label").lowercase() }
     }
 
-    Function("openApp") { packageName: String ->
-      val intent = context.packageManager.getLaunchIntentForPackage(packageName)
+    Function("openApp") { id: String ->
+      val intent = if ('/' in id) {
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+          .setComponent(ComponentName(id.substringBefore('/'), id.substringAfter('/')))
+      } else {
+        context.packageManager.getLaunchIntentForPackage(id)
+      }
       intent != null && start(intent)
     }
 

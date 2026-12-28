@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Backdrop } from '../Backdrop';
 import type { Profile } from '../profiles';
 import { getColors, themes, type Colors } from '../theme';
-import { Icon, Touch } from '../ui';
+import { Icon, Touch, Text } from '../ui';
 
 export function Themes({ profile, colors, now, update }: {
   profile: Profile; colors: Colors; now: Date; update: (patch: Partial<Profile>) => void;

@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import Launcher from '../../modules/launcher-apps/src/AppLauncherModule';
 import type { InstalledApp } from '../../modules/launcher-apps/src/types';
 import { MAX_FAVORITES, type Profile } from '../profiles';
 import { font, type Colors } from '../theme';
-import { AppTile, TILE_WIDTH, Touch } from '../ui';
+import { AppTile, useTileWidth, Touch, Text } from '../ui';
 
 export function Apps({ apps, profile, colors, update }: {
   apps: InstalledApp[]; profile: Profile; colors: Colors; update: (patch: Partial<Profile>) => void;
 }) {
   const [editing, setEditing] = useState(profile.favorites.length === 0);
   // Le app disinstallate non devono occupare un posto.
+  const tileWidth = useTileWidth();
   const favorites = profile.favorites.filter((f) => apps.some((a) => a.packageName === f));
   const full = favorites.length >= MAX_FAVORITES;
 
@@ -33,7 +34,8 @@ export function Apps({ apps, profile, colors, update }: {
         </Touch>
       </View>
       <FlatList
-        data={apps}
+        // Le preferite stanno in cima, nell'ordine in cui sono state scelte.
+        data={editing ? apps : [...favorites.flatMap((f) => apps.filter((a) => a.packageName === f)), ...apps.filter((a) => !favorites.includes(a.packageName))]}
         numColumns={6}
         keyExtractor={(a) => a.packageName}
         columnWrapperStyle={styles.row}
@@ -42,7 +44,7 @@ export function Apps({ apps, profile, colors, update }: {
         ListEmptyComponent={<Text style={[styles.note, { color: colors.dim }]}>Carico le app…</Text>}
         extraData={[editing, favorites, colors]}
         renderItem={({ item }) => (
-          <AppTile app={item} colors={colors} width={TILE_WIDTH}
+          <AppTile app={item} colors={colors} width={tileWidth}
             starred={editing ? favorites.includes(item.packageName) : undefined}
             onPress={() => (editing ? toggle(item.packageName) : Launcher.openApp(item.packageName))}
             onLongPress={() => setEditing(true)} />

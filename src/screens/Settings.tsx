@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Launcher from '../../modules/launcher-apps/src/AppLauncherModule';
 import type { Device, InstalledApp } from '../../modules/launcher-apps/src/types';
 import { askBluetooth } from '../permissions';
 import { accents, avatars, findCarPlay, type Profile } from '../profiles';
 import { font, type Colors } from '../theme';
-import { Icon, Section, Touch, type IconName } from '../ui';
+import { Icon, Section, Touch, type IconName, Text, TextInput } from '../ui';
 
-export function Settings({ profile, apps, colors, update }: {
-  profile: Profile; apps: InstalledApp[]; colors: Colors; update: (patch: Partial<Profile>) => void;
+export function Settings({ profile, apps, colors, update, remove }: {
+  profile: Profile; apps: InstalledApp[]; colors: Colors; update: (patch: Partial<Profile>) => void; remove?: () => void;
 }) {
   const [info] = useState(() => Launcher.deviceInfo());
+  const [confirming, setConfirming] = useState(false);
   const [phones, setPhones] = useState<Device[]>([]);
   useEffect(() => {
     const load = () => Launcher.getDevices().then((d) => setPhones(d.filter((x) => x.type === 'bluetooth'))).catch(console.warn);
@@ -60,6 +61,12 @@ export function Settings({ profile, apps, colors, update }: {
             ))}
           </View>
         </Section>
+        {remove && (
+          <Touch onPress={() => (confirming ? remove() : setConfirming(true))} style={[styles.system, { backgroundColor: confirming ? '#b3261e' : colors.card }]}>
+            <Icon name="delete-outline" size={26} color={confirming ? '#ffffff' : colors.fg} />
+            <Text style={[styles.chipText, { color: confirming ? '#ffffff' : colors.fg }]}>{confirming ? 'Tocca ancora per eliminare' : 'Elimina guidatore'}</Text>
+          </Touch>
+        )}
       </View>
 
       <View style={styles.column}>
@@ -79,7 +86,7 @@ export function Settings({ profile, apps, colors, update }: {
         </Section>
         <Section title="App di CarPlay" colors={colors}>
           <View style={styles.wrap}>
-            {chip('auto', automatic ? `Automatica: ${automatic.label}` : 'Non trovata', !profile.carplay, () => update({ carplay: null }))}
+            {chip('auto', automatic ? `Automatica: ${automatic.label}` : 'Non trovata', !apps.some((a) => a.packageName === profile.carplay), () => update({ carplay: null }))}
             {favorites.filter((a) => a !== automatic).map((a) => chip(a.packageName, a.label, profile.carplay === a.packageName, () => update({ carplay: a.packageName })))}
           </View>
           {!automatic && <Text style={[styles.info, { color: colors.dim }]}>Aggiungi l’app CarPlay della radio alle preferite, poi sceglila qui.</Text>}

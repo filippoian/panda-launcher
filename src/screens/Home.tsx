@@ -1,20 +1,20 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Launcher from '../../modules/launcher-apps/src/AppLauncherModule';
 import type { InstalledApp } from '../../modules/launcher-apps/src/types';
 import { KittenRow } from '../Backdrop';
+import { KittyPlayer } from './KittyPlayer';
 import { findCarPlay, type Profile } from '../profiles';
 import { font, type Colors } from '../theme';
-import { AppTile, Icon, TILE_WIDTH, RoundButton, Touch, type IconName } from '../ui';
+import { Icon, RoundButton, Touch, type IconName, Text } from '../ui';
 import { clockTime, useMedia } from '../useMedia';
 import { RacingHome } from './RacingHome';
 
 const days = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
 const months = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 
-export function Home({ profile, colors, apps, now, startedAt, onOpenApps, onEditProfile }: {
-  profile: Profile; colors: Colors; apps: InstalledApp[]; now: Date; startedAt: number; onOpenApps: () => void; onEditProfile: () => void;
+export function Home({ profile, colors, apps, now, startedAt, onEditProfile }: {
+  profile: Profile; colors: Colors; apps: InstalledApp[]; now: Date; startedAt: number; onEditProfile: () => void;
 }) {
-  const favorites = profile.favorites.flatMap((f) => apps.filter((a) => a.packageName === f));
   const go = (address: string) => (address.trim() ? Launcher.navigateTo(address.trim()) : onEditProfile());
 
   const carplay = findCarPlay(profile, apps);
@@ -26,12 +26,12 @@ export function Home({ profile, colors, apps, now, startedAt, onOpenApps, onEdit
   return (
     <View style={styles.root}>
       {colors.id === 'racing' ? (
-        <RacingHome colors={colors} now={now} startedAt={startedAt} home={profile.home} work={profile.work} go={go} openCarPlay={openCarPlay} />
+        <RacingHome colors={colors} now={now} startedAt={startedAt} openCarPlay={openCarPlay} />
       ) : (
       <View style={styles.top}>
-        <View style={[styles.clockCard, { borderRadius: colors.radius }, colors.scenic ? styles.clockScenic : { backgroundColor: colors.accent }]}>
+        <View style={[styles.clockCard, colors.id === 'gattini' && styles.clockWide, { borderRadius: colors.radius }, colors.scenic ? styles.clockScenic : { backgroundColor: colors.accent }]}>
           <View>
-            <Text numberOfLines={1} style={[styles.clock, { color: ink, fontFamily: colors.digits, fontSize: colors.digitSize }, colors.scenic && styles.shadow]}>
+            <Text numberOfLines={1} style={[styles.clock, colors.id === 'gattini' && styles.clockBig, { color: ink, fontFamily: colors.digits, fontSize: colors.id === 'gattini' ? 170 : colors.digitSize }, colors.scenic && styles.shadow]}>
               {now.getHours()}:{String(now.getMinutes()).padStart(2, '0')}
             </Text>
             <Text style={[styles.date, { color: ink, fontFamily: colors.title }, colors.scenic && styles.shadow]}>
@@ -41,28 +41,18 @@ export function Home({ profile, colors, apps, now, startedAt, onOpenApps, onEdit
           <View style={styles.shortcuts}>
           {colors.id === 'gattini' && <KittenRow accent={colors.accent} />}
           <Destination icon="car-connected" label="CarPlay" name="Apri CarPlay" colors={colors} onPress={openCarPlay} />
+          {colors.id !== 'gattini' && (
           <View style={styles.destinations}>
             <Destination icon="home" label="Casa" empty={!profile.home.trim()} colors={colors} onPress={() => go(profile.home)} />
             <Destination icon="briefcase" label="Lavoro" empty={!profile.work.trim()} colors={colors} onPress={() => go(profile.work)} />
           </View>
+          )}
           </View>
         </View>
-        <NowPlaying colors={colors} />
+        {colors.id === 'gattini' ? <KittyPlayer colors={colors} /> : <NowPlaying colors={colors} />}
       </View>
       )}
 
-      {favorites.length ? (
-        <View style={[styles.favorites, colors.id === 'racing' && { backgroundColor: colors.bg }]}>
-          {favorites.map((a) => (
-            <AppTile key={a.packageName} app={a} colors={colors} width={TILE_WIDTH} onPress={() => Launcher.openApp(a.packageName)} />
-          ))}
-        </View>
-      ) : (
-        <Touch onPress={onOpenApps} style={[styles.empty, { backgroundColor: colors.card, borderRadius: Math.min(colors.radius, 20) }]}>
-          <Icon name="star-plus-outline" size={36} color={colors.fg} />
-          <Text style={[styles.emptyText, { color: colors.fg }]}>Scegli le tue app preferite</Text>
-        </Touch>
-      )}
     </View>
   );
 }
@@ -144,6 +134,8 @@ const styles = StyleSheet.create({
   root: { flex: 1, gap: 16 },
   top: { flex: 1, flexDirection: 'row', gap: 16 },
   clockCard: { width: 340, borderRadius: 28, padding: 24, justifyContent: 'space-between' },
+  clockWide: { width: undefined, flex: 1 },
+  clockBig: { lineHeight: 200 },
   clockScenic: { paddingHorizontal: 8, paddingBottom: 0 },
   shadow: { textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 14 },
   clock: { lineHeight: 146, fontVariant: ['tabular-nums'] },
@@ -158,7 +150,7 @@ const styles = StyleSheet.create({
   action: { height: 72, paddingHorizontal: 32, borderRadius: 20, justifyContent: 'center' },
   actionText: { fontFamily: font.title, fontSize: 21 },
   track: { flexDirection: 'row', alignItems: 'center', gap: 20 },
-  art: { width: 140, height: 140, borderRadius: 18 },
+  art: { width: 270, height: 270, borderRadius: 18 },
   artEmpty: { alignItems: 'center', justifyContent: 'center' },
   trackText: { flex: 1, gap: 4 },
   song: { fontFamily: font.title, fontSize: 32, lineHeight: 38 },
@@ -171,7 +163,4 @@ const styles = StyleSheet.create({
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   group: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   volume: { fontSize: 32, width: 46, textAlign: 'center' },
-  favorites: { flexDirection: 'row', gap: 12 },
-  empty: { height: 128, borderRadius: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14 },
-  emptyText: { fontFamily: font.title, fontSize: 22 },
 });

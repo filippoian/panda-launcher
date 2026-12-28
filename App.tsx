@@ -10,12 +10,12 @@ import { TiltNeon_400Regular } from '@expo-google-fonts/tilt-neon/400Regular';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, StyleSheet, Text, View } from 'react-native';
+import { AppState, BackHandler, StyleSheet, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Launcher from './modules/launcher-apps/src/AppLauncherModule';
 import type { InstalledApp, Notice } from './modules/launcher-apps/src/types';
 import { Backdrop } from './src/Backdrop';
-import { displayName, recognize, loadProfiles, saveProfiles, type Profile } from './src/profiles';
+import { displayName, recognize, loadProfiles, saveProfiles, newProfile, type Profile } from './src/profiles';
 import { Apps } from './src/screens/Apps';
 import { Audio } from './src/screens/Audio';
 import { Connections } from './src/screens/Connections';
@@ -25,7 +25,7 @@ import { Settings } from './src/screens/Settings';
 import { Themes } from './src/screens/Themes';
 import { StartLights } from './src/StartLights';
 import { getColors } from './src/theme';
-import { Icon, Touch, type IconName } from './src/ui';
+import { Icon, Touch, type IconName, Text } from './src/ui';
 
 type Screen = 'home' | 'apps' | 'audio' | 'connections' | 'themes' | 'settings';
 const DESIGN_WIDTH = 1024;
@@ -118,6 +118,16 @@ function Launchpad() {
   }, [eq]);
 
   useEffect(() => {
+    const hide = () => { Launcher.hideSystemBars().catch(console.warn); };
+    hide();
+    const subscriptions = [
+      AppState.addEventListener('focus', hide),
+      AppState.addEventListener('change', (s) => s === 'active' && hide()),
+    ];
+    return () => subscriptions.forEach((s) => s.remove());
+  }, []);
+
+  useEffect(() => {
     const loadApps = () => Launcher.getApps().then(setApps).catch(console.warn);
     // Se la radio è rimasta in standby almeno un minuto, è un nuovo viaggio: si richiede chi guida.
     const tick = () => {
@@ -158,14 +168,20 @@ function Launchpad() {
   const scale = Math.min(width / DESIGN_WIDTH, height / DESIGN_HEIGHT);
   const canvas = {
     position: 'absolute' as const,
-    left: insets.left + (width - DESIGN_WIDTH * scale) / 2,
+    left: insets.left,
     top: insets.top,
-    width: DESIGN_WIDTH,
+    // La larghezza si allarga fino ai bordi: con la barra della radio visibile non restano strisce vuote.
+    width: width / scale,
     height: height / scale,
     transform: [{ scale }],
     transformOrigin: 'top left',
   };
   const profile = profiles.find((p) => p.id === activeId);
+
+  const save = (next: Profile[]) => {
+    setProfiles(next);
+    saveProfiles(next);
+  };
 
   if (!profile) {
     return (
@@ -175,6 +191,11 @@ function Launchpad() {
           <DriverSelect
             profiles={profiles}
             now={now}
+            onAdd={() => {
+              const added = newProfile(profiles);
+              save([...profiles, added]);
+              manual.current = true; setActiveId(added.id); setStartedAt(Date.now()); setScreen('settings');
+            }}
             onEdit={(p) => { manual.current = true; setActiveId(p.id); setStartedAt(Date.now()); setScreen('settings'); }}
             onSelect={(p) => { manual.current = true; drive(p); }}
           />
@@ -190,8 +211,11 @@ function Launchpad() {
       // Un telefono identifica una sola persona.
       return patch.phone && p.phone?.id === patch.phone.id ? { ...p, phone: null } : p;
     });
-    setProfiles(next);
-    saveProfiles(next);
+    save(next);
+  };
+  const remove = () => {
+    save(profiles.filter((p) => p.id !== profile.id));
+    showDrivers();
   };
 
   return (
@@ -224,20 +248,20 @@ function Launchpad() {
         <View style={styles.content}>
           {screen === 'home' && (
             <Home profile={profile} colors={colors} apps={apps} now={now} startedAt={startedAt}
-              onOpenApps={() => setScreen('apps')} onEditProfile={() => setScreen('settings')} />
+              onEditProfile={() => setScreen('settings')} />
           )}
           {screen === 'apps' && <Apps apps={apps} profile={profile} colors={colors} update={update} />}
           {screen === 'audio' && <Audio profile={profile} apps={apps} colors={colors} working={eqWorks} update={update} />}
           {screen === 'connections' && <Connections notices={notices} apps={apps} colors={colors} now={now} reload={loadNotices} />}
           {screen === 'themes' && <Themes profile={profile} colors={colors} now={now} update={update} />}
-          {screen === 'settings' && <Settings profile={profile} apps={apps} colors={colors} update={update} />}
+          {screen === 'settings' && <Settings key={profile.id} profile={profile} apps={apps} colors={colors} update={update} remove={profiles.length > 1 ? remove : undefined} />}
         </View>
       </View>
       {greeting && !starting && (
         <View pointerEvents="none" style={[canvas, styles.greetingLayer]}>
-          <View style={[styles.greeting, { backgroundColor: colors.accent, borderRadius: Math.min(colors.radius, 20) }]}>
-            <Text style={[styles.greetingText, { color: colors.onAccent }]}>
-              Ciao {displayName(profile)}! Non sei tu? Tocca l’avatar in alto.
+          <View style={[styles.greeting, { backgroundColor: colors.raised, borderRadius: Math.min(colors.radius, 18) }]}>
+            <Text style={[styles.greetingText, { color: colors.fg }]}>
+              Ciao {displayName(profile)}! Non sei tu? Tocca l’avatar.
             </Text>
           </View>
         </View>
@@ -253,9 +277,10 @@ const styles = StyleSheet.create({
   rail: { width: 84, justifyContent: 'space-between' },
   railNav: { gap: 8 },
   railButton: { width: 84, height: 84, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  greetingLayer: { alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 24 },
-  greeting: { height: 72, paddingHorizontal: 32, justifyContent: 'center' },
-  greetingText: { fontFamily: 'Barlow_600SemiBold', fontSize: 22 },
+  // Accanto all'avatar, sopra l'orologio: non copre pulsanti.
+  greetingLayer: { alignItems: 'flex-start', paddingLeft: 116, paddingTop: 12 },
+  greeting: { height: 38, paddingHorizontal: 16, justifyContent: 'center' },
+  greetingText: { fontFamily: 'Barlow_600SemiBold', fontSize: 19 },
   navButton: { height: 70 },
   badge: { position: 'absolute', top: 6, right: 10, minWidth: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
   badgeText: { fontFamily: 'Barlow_600SemiBold', fontSize: 16 },

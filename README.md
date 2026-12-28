@@ -1,6 +1,6 @@
 # Panda Launcher
 
-Schermata iniziale per l'autoradio Android della Panda, con un profilo per ciascun guidatore: musica, velocità GPS, app preferite e temi.
+Schermata iniziale per l'autoradio Android della Panda, con un profilo per ciascun guidatore (fino a quattro): musica, velocità GPS, app preferite e temi.
 
 | Racing | Gattini |
 |---|---|
@@ -17,7 +17,7 @@ Node.js 22. Per creare l'APK sul computer servono anche Android Studio e Java 17
 
 ## Creare l'APK
 - **GitHub Actions**: a ogni push su `main` crea l'APK e lo prova su un emulatore Android 11 a 1024x600.
-- **In locale**: serve Android Studio, poi `npx expo run:android --variant release`.
+- **In locale**: serve Android Studio, poi `npx expo run:android --variant release`. Su Mac `avvia.command` compila e avvia la versione di sviluppo con un doppio clic.
 
 ## Installare sulla radio
     adb connect IP:5555
@@ -33,8 +33,11 @@ Il Racing mostra la velocità GPS: chiede il permesso di posizione e serve l'ant
 - Le notifiche sono quelle delle app installate sulla radio, non quelle del telefono.
 
 ## Riconoscimento del guidatore
-In Profilo si abbina il telefono di ciascuno. Se è connesso un solo telefono abbinato, il profilo parte da solo; con entrambi viene chiesto chi guida. La scelta dall'avatar vale fino al viaggio successivo.
+In Profilo si abbina il telefono di ciascuno. Se è connesso un solo telefono abbinato, il profilo parte da solo; con più di uno viene chiesto chi guida. La scelta dall'avatar vale fino al viaggio successivo.
 Funziona solo se la radio usa il Bluetooth di Android: alcune ne hanno uno separato che le app non vedono.
+
+## Misurare la fluidità
+Con la radio collegata: `scripts/misura.sh 20 IP:5555`. Tempi, memoria e traccia finiscono in `misure/`.
 
 ## Da verificare in auto
 - I telefoni associati compaiono in Connessioni

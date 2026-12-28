@@ -1,9 +1,9 @@
 import { memo, useEffect, useRef, type ReactNode } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Path, Polygon, Text as SvgText } from 'react-native-svg';
 import Launcher from '../../modules/launcher-apps/src/AppLauncherModule';
 import { font, type Colors } from '../theme';
-import { Icon, RoundButton, Touch, type IconName } from '../ui';
+import { Icon, RoundButton, Touch, type IconName, Text } from '../ui';
 import { clockTime, useMedia } from '../useMedia';
 import { useSpeed } from '../useSpeed';
 
@@ -12,6 +12,9 @@ const MAX = 180;
 const LIMIT = 130;
 const LIGHTS = 15;
 const SIZE = 372;
+/** Diametro sullo schermo: il disegno resta in unità SIZE e viene ingrandito. */
+const GAUGE = 396;
+const BOX = `0 0 ${SIZE} ${SIZE}`;
 const C = SIZE / 2;
 const START = -130;
 const SWEEP = 260;
@@ -27,8 +30,8 @@ const arc = (r: number, from: number, to: number) => {
 };
 const marks = Array.from({ length: MAX / 5 + 1 }, (_, i) => i * 5);
 
-export function RacingHome({ colors, now, startedAt, home, work, go, openCarPlay }: {
-  colors: Colors; now: Date; startedAt: number; home: string; work: string; go: (address: string) => void; openCarPlay: () => void;
+export function RacingHome({ colors, now, startedAt, openCarPlay }: {
+  colors: Colors; now: Date; startedAt: number; openCarPlay: () => void;
 }) {
   const { speed, allowed, retry } = useSpeed();
   const kmh = Math.round(speed ?? 0);
@@ -49,16 +52,12 @@ export function RacingHome({ colors, now, startedAt, home, work, go, openCarPlay
               {Math.floor(minutes / 60)}h {String(minutes % 60).padStart(2, '0')}m
             </Text>
           </Panel>
-          <Box icon="car-connected" label="CarPlay" name="Apri CarPlay" set colors={colors} onPress={openCarPlay} />
-          <View style={styles.pair}>
-            <Box icon="home" label="Casa" set={!!home.trim()} colors={colors} onPress={() => go(home)} small />
-            <Box icon="briefcase" label="Lavoro" set={!!work.trim()} colors={colors} onPress={() => go(work)} small />
-          </View>
+          <Box icon="car-connected" label="CarPlay" name="Apri CarPlay" colors={colors} onPress={openCarPlay} />
         </View>
 
         <View style={styles.gauge}>
           <Dial accent={colors.accent} />
-          <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
+          <Svg width={GAUGE} height={GAUGE} viewBox={BOX} style={StyleSheet.absoluteFill}>
             {kmh > 0 && <Path d={arc(168, 0, Math.min(kmh, MAX))} stroke={over ? '#ffd400' : colors.accent} strokeWidth="14" fill="none" />}
           </Svg>
           <Needle speed={kmh} />
@@ -97,7 +96,7 @@ const ShiftLights = memo(function ShiftLights({ speed }: { speed: number }) {
 
 const Dial = memo(function Dial({ accent }: { accent: string }) {
   return (
-    <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
+    <Svg width={GAUGE} height={GAUGE} viewBox={BOX} style={StyleSheet.absoluteFill}>
       <Circle cx={C} cy={C} r={C - 2} fill="#09090b" stroke="#4a4a52" strokeWidth="4" />
       <Path d={arc(168, 0, MAX)} stroke="#2a2a30" strokeWidth="14" fill="none" />
       <Path d={arc(155, LIMIT, MAX)} stroke={accent} strokeWidth="6" fill="none" />
@@ -123,7 +122,7 @@ function Needle({ speed }: { speed: number }) {
   const rotate = value.interpolate({ inputRange: [0, MAX], outputRange: [`${START}deg`, `${START + SWEEP}deg`] });
   return (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ rotate }] }]}>
-      <Svg width={SIZE} height={SIZE}><Polygon points={`${C - 5},${C - 88} ${C + 5},${C - 88} ${C + 2},${C - 160} ${C - 2},${C - 160}`} fill="#ffd400" /></Svg>
+      <Svg width={GAUGE} height={GAUGE} viewBox={BOX}><Polygon points={`${C - 5},${C - 88} ${C + 5},${C - 88} ${C + 2},${C - 160} ${C - 2},${C - 160}`} fill="#ffd400" /></Svg>
     </Animated.View>
   );
 }
@@ -132,11 +131,11 @@ function Panel({ colors, style, children }: { colors: Colors; style: object; chi
   return <View style={[styles.panel, { backgroundColor: colors.card, borderColor: colors.accent }, style]}>{children}</View>;
 }
 
-function Box({ icon, label, name, set, small, colors, onPress }: { icon: IconName; label: string; name?: string; set: boolean; small?: boolean; colors: Colors; onPress: () => void }) {
+function Box({ icon, label, name, colors, onPress }: { icon: IconName; label: string; name: string; colors: Colors; onPress: () => void }) {
   return (
-    <Touch accessibilityLabel={name ?? (set ? `Naviga verso ${label}` : `Imposta ${label}`)} onPress={onPress} style={[styles.box, small && styles.boxSmall, { backgroundColor: colors.accent }]}>
-      <Icon name={set ? icon : 'plus'} size={small ? 24 : 30} color={colors.onAccent} />
-      <Text numberOfLines={1} style={[styles.boxText, small && styles.boxTextSmall, { color: colors.onAccent, fontFamily: colors.title }]}>{label}</Text>
+    <Touch accessibilityLabel={name} onPress={onPress} style={[styles.box, { backgroundColor: colors.accent }]}>
+      <Icon name={icon} size={30} color={colors.onAccent} />
+      <Text numberOfLines={1} style={[styles.boxText, { color: colors.onAccent, fontFamily: colors.title }]}>{label}</Text>
     </Touch>
   );
 }
@@ -196,13 +195,10 @@ const styles = StyleSheet.create({
   label: { fontFamily: font.body, fontSize: 17 },
   stint: { fontSize: 38, lineHeight: 42 },
   box: { height: 72, borderRadius: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 16 },
-  pair: { flexDirection: 'row', gap: 10 },
-  boxSmall: { flex: 1, paddingHorizontal: 4, gap: 5 },
-  boxTextSmall: { fontSize: 25 },
   boxText: { fontSize: 30 },
-  gauge: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
+  gauge: { width: GAUGE, height: GAUGE, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   readout: { alignItems: 'center' },
-  speed: { fontSize: 112, lineHeight: 112, fontVariant: ['tabular-nums'], paddingRight: 8 },
+  speed: { fontSize: 120, lineHeight: 120, fontVariant: ['tabular-nums'], paddingRight: 8 },
   unit: { color: '#c8c8d0', fontFamily: font.title, fontSize: 20 },
   gps: { height: 60, paddingHorizontal: 20, borderRadius: 6, justifyContent: 'center' },
   gpsText: { fontFamily: font.title, fontSize: 20 },

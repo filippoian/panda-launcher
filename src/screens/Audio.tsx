@@ -1,10 +1,10 @@
 import { useRef, type ComponentRef } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Launcher from '../../modules/launcher-apps/src/AppLauncherModule';
 import type { InstalledApp } from '../../modules/launcher-apps/src/types';
 import type { Equalizer, Profile } from '../profiles';
 import { font, type Colors } from '../theme';
-import { Touch } from '../ui';
+import { Touch, Text } from '../ui';
 
 const RANGE = 12;
 const bands = ['Bassi', 'Medio-bassi', 'Medi', 'Medio-alti', 'Alti'];

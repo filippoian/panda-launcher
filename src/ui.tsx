@@ -1,14 +1,29 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ComponentProps, ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, Pressable, StyleSheet, Text as NativeText, TextInput as NativeTextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { InstalledApp } from '../modules/launcher-apps/src/types';
 import { font, type Colors } from './theme';
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 export const Icon = MaterialCommunityIcons;
 
-/** Sei riquadri per riga, con 12 di spazio, nei 892 di larghezza utile. */
-export const TILE_WIDTH = (892 - 12 * 5) / 6;
+/** Lo schermo è disegnato a misure fisse: l'ingrandimento del testo di sistema taglierebbe orari ed etichette. */
+export function Text(props: TextProps) {
+  return <NativeText {...props} allowFontScaling={false} />;
+}
+export function TextInput(props: TextInputProps) {
+  return <NativeTextInput {...props} allowFontScaling={false} />;
+}
+
+/** Sei riquadri per riga, con 12 di spazio, nella larghezza utile (quella disegnata meno margini e barra laterale). */
+export function useTileWidth() {
+  const frame = useSafeAreaFrame();
+  const insets = useSafeAreaInsets();
+  const width = frame.width - insets.left - insets.right;
+  const scale = Math.min(width / 1024, (frame.height - insets.top - insets.bottom) / 600);
+  return Math.floor((width / scale - 132 - 12 * 5) / 6);
+}
 
 /** Pressable con riscontro visivo immediato, senza ombre o sfocature (GPU debole). */
 export function Touch({ style, ...props }: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle> }) {

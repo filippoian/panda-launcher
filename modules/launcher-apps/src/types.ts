@@ -19,6 +19,7 @@ export type Device = { type: 'bluetooth' | 'wifi' | 'usb'; id: string; name: str
 export type MediaCommand = 'play' | 'pause' | 'next' | 'previous';
 
 export type LauncherApi = {
+  hideSystemBars(): Promise<void>;
   getApps(): Promise<InstalledApp[]>;
   openApp(packageName: string): boolean;
   navigateTo(address: string): boolean;

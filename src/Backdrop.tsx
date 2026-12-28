@@ -140,7 +140,7 @@ function Ossidiana({ accent }: { accent: string }) {
 const heart = 'M0 9 C-3 5 -11 0 -11 -6 C-11 -11 -4 -13 0 -7 C4 -13 11 -11 11 -6 C11 0 3 5 0 9 Z';
 
 /** Gattino seduto, con la base in (0, 0). */
-function Kitten({ x, y, size, fur, belly, flip = 1, asleep }: {
+export function Kitten({ x, y, size, fur, belly, flip = 1, asleep }: {
   x: number; y: number; size: number; fur: string; belly: string; flip?: 1 | -1; asleep?: boolean;
 }) {
   const ink = '#3a1730';
@@ -194,8 +194,9 @@ function Gattini({ accent, covered }: { accent: string; covered?: boolean }) {
       </Defs>
       <Rect width={W} height={H} fill="url(#roseSky)" />
       {range(40).map((i) => <Circle key={i} cx={noise(i + 2) * W} cy={noise(i + 80) * 300} r={0.8 + noise(i + 21) * 1.4} fill="#ffffff" opacity="0.7" />)}
-      <Path d={heart} transform="translate(512 190) scale(12)" fill="#c4497c" />
-      <Path d={heart} transform="translate(512 190) scale(9.6)" fill="#d9628f" />
+      {/* Nella Home resta intero: il riquadro della musica inizia a x = 614. */}
+      <Path d={heart} transform={covered ? 'translate(515 320) scale(8)' : 'translate(512 205) scale(9)'} fill="#c4497c" />
+      <Path d={heart} transform={covered ? 'translate(515 320) scale(6.4)' : 'translate(512 205) scale(7.2)'} fill="#d9628f" />
       {range(26).map((i) => (
         <Path key={i} d={heart} transform={`translate(${noise(i + 13) * W} ${40 + noise(i + 57) * 400}) rotate(${noise(i + 5) * 50 - 25}) scale(${0.6 + noise(i + 33) * 1.5})`}
           fill={i % 3 ? accent : '#ffffff'} opacity={0.35 + noise(i + 90) * 0.45} />

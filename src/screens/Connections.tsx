@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Launcher from '../../modules/launcher-apps/src/AppLauncherModule';
 import type { Device, InstalledApp, Notice } from '../../modules/launcher-apps/src/types';
 import { askBluetooth } from '../permissions';
 import { font, type Colors } from '../theme';
-import { Icon, RoundButton, Touch, type IconName } from '../ui';
+import { Icon, RoundButton, Touch, type IconName, Text } from '../ui';
 
 const icons: Record<Device['type'], IconName> = { bluetooth: 'bluetooth', wifi: 'wifi', usb: 'usb' };
 const pages = { bluetooth: 'bluetooth', wifi: 'wifi', usb: 'all' } as const;
@@ -63,7 +63,7 @@ export function Connections({ notices, apps, colors, now, reload }: {
               <View key={n.key} style={[styles.card, { backgroundColor: colors.card, borderRadius: radius }]}>
                 <Touch accessibilityLabel={`Apri ${n.title}`} style={styles.cardText} onPress={() => { Launcher.openNotice(n.key); reload(); }}>
                   <Text numberOfLines={1} style={[styles.small, { color: colors.dim }]}>
-                    {apps.find((a) => a.packageName === n.packageName)?.label ?? 'Sistema'} · {ago(n.time, now)}
+                    {apps.find((a) => a.packageName.split('/')[0] === n.packageName)?.label ?? 'Sistema'} · {ago(n.time, now)}
                   </Text>
                   <Text numberOfLines={1} style={[styles.name, { color: colors.fg }]}>{n.title}</Text>
                   {!!n.text && <Text numberOfLines={2} style={[styles.text, { color: colors.fg }]}>{n.text}</Text>}
