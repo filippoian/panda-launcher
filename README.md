@@ -45,3 +45,9 @@ Funziona solo se la radio usa il Bluetooth di Android: alcune ne hanno uno separ
 - Volume: su alcune radio lo gestisce la MCU e i pulsanti dell'app potrebbero non agire
 - Permesso controlli musica: alcune radio nascondono la schermata. In quel caso:
   `adb shell cmd notification allow_listener com.filippo.pandalauncher/com.filippo.applauncher.MediaAccessService`
+
+## Licenza
+Copyright (c) 2026 Filippo Poian. Tutti i diritti riservati: il codice si può leggere, ma per usarlo, modificarlo o
+distribuirlo serve il mio permesso.
+
+Fanno eccezione le parti che vengono dal modello iniziale di Expo, con licenza MIT: [LICENSE-expo.txt](LICENSE-expo.txt).
